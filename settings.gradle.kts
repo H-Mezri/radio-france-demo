@@ -1,6 +1,7 @@
 rootProject.name = "RadioFranceDemo"
 
 pluginManagement {
+    includeBuild("build-logic")
     repositories {
         google {
             mavenContent {
@@ -29,3 +30,10 @@ dependencyResolutionManagement {
 
 include(":androidApp")
 include(":shared")
+include(":core:designsystem")
+include(":core:domain")
+include(":core:logging")
+include(":core:network")
+include(":feature:home")
+include(":feature:player")
+include(":feature:player-api")
