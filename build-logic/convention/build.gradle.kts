@@ -20,5 +20,10 @@ gradlePlugin {
             id = "radiofrance.kmp.compose"
             implementationClass = "KmpComposeConventionPlugin"
         }
+
+        register("apiConfig") {
+            id = "radiofrance.api.config"
+            implementationClass = "ApiConfigConventionPlugin"
+        }
     }
 }

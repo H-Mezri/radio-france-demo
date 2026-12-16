@@ -16,7 +16,7 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
             val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
             fun intVersion(alias: String) = libs.findVersion(alias).get().requiredVersion.toInt()
 
-            val moduleNamespace = "com.mezri.radiofrance" + path.replace(':', '.').replace('-', '_')
+            val moduleNamespace = moduleNamespace
             val compileSdkVersion = intVersion("android-compileSdk")
             val compileSdkMinor = intVersion("android-compileSdkMinor")
             val minSdkVersion = intVersion("android-minSdk")
