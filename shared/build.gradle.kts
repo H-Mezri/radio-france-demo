@@ -1,5 +1,6 @@
 plugins {
     id("radiofrance.kmp.compose")
+    alias(libs.plugins.kotlinSerialization)
 }
 
 kotlin {
@@ -7,6 +8,18 @@ kotlin {
         iosTarget.binaries.framework {
             baseName = "Shared"
             isStatic = true
+        }
+    }
+
+    sourceSets {
+        commonMain.dependencies {
+            implementation(libs.koin.core)
+            implementation(project(":core:logging"))
+            implementation(project(":core:network"))
+            implementation(project(":feature:home"))
+            implementation(libs.navigation3.ui)
+            implementation(libs.lifecycle.viewmodel.navigation3)
+            implementation(libs.koin.compose.navigation3)
         }
     }
 }

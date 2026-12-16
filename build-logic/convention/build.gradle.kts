@@ -21,6 +21,11 @@ gradlePlugin {
             implementationClass = "KmpComposeConventionPlugin"
         }
 
+        register("kmpFeature") {
+            id = "radiofrance.kmp.feature"
+            implementationClass = "KmpFeatureConventionPlugin"
+        }
+
         register("apiConfig") {
             id = "radiofrance.api.config"
             implementationClass = "ApiConfigConventionPlugin"

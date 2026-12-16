@@ -1,0 +1,4 @@
+<resources>
+    <string name="home_error_message">Impossible de charger les stations</string>
+    <string name="home_retry">Réessayer</string>
+</resources>

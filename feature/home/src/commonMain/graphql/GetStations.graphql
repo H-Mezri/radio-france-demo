@@ -1,0 +1,7 @@
+query GetStations {
+  brands {
+    id
+    title
+    liveStream
+  }
+}
