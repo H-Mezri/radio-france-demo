@@ -8,7 +8,7 @@ kotlin {
         commonMain.dependencies {
             implementation(project(":core:domain"))
             implementation(project(":core:network"))
-            implementation(libs.compose.components.resources)
+            implementation(project(":core:player"))
         }
     }
 }

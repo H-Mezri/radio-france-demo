@@ -1,0 +1,6 @@
+<resources>
+    <string name="player_error">Lecture impossible</string>
+    <string name="player_play">Lecture</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_close">Fermer</string>
+</resources>

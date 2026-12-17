@@ -1,5 +1,6 @@
 package com.mezri.radiofrance.feature.home.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,7 +15,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.mezri.radiofrance.feature.home.domain.Station
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import radiofrancedemo.feature.home.generated.resources.Res
@@ -44,17 +44,19 @@ private fun HomeScreen(
         } else {
             StationList(
                 stations = state.stations,
-                onStationClick = { station -> onIntent(HomeIntent.SelectStation(station)) },
+                onStationClick = { stationId -> onIntent(HomeIntent.SelectStation(stationId)) },
             )
         }
     }
 }
 
 @Composable
-private fun StationList(stations: List<Station>, onStationClick: (Station) -> Unit) {
+private fun StationList(stations: List<StationUi>, onStationClick: (String) -> Unit) {
     LazyColumn(modifier = Modifier.fillMaxSize()) {
         items(items = stations, key = { it.id }) { station ->
-            Text(text = station.name)
+            Text(text = station.name, modifier = Modifier.clickable {
+                onStationClick(station.id)
+            })
         }
     }
 }
@@ -79,8 +81,8 @@ private fun HomeScreenPreview() {
     HomeScreen(
         state = HomeState(
             stations = listOf(
-                Station(id = "FIP", name = "FIP", streamUrl = ""),
-                Station(id = "FRANCEINTER", name = "France Inter", streamUrl = ""),
+                StationUi(id = "FIP", name = "FIP"),
+                StationUi(id = "FRANCEINTER", name = "France Inter"),
             ),
         ),
         onIntent = {},

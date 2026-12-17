@@ -23,6 +23,7 @@ class KmpComposeConventionPlugin : Plugin<Project> {
                 add("commonMainImplementation", libs.findLibrary("compose-material3").get())
                 add("commonMainImplementation", libs.findLibrary("compose-uiToolingPreview").get())
                 add("androidRuntimeClasspath", libs.findLibrary("compose-uiTooling").get())
+                add("commonMainImplementation", libs.findLibrary("compose-components-resources").get())
             }
 
             extensions.configure<KotlinMultiplatformExtension> {

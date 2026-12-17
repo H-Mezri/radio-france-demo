@@ -5,9 +5,9 @@ import Shared
 struct iOSApp: App {
     init() {
         #if DEBUG
-        DIKt.setupDI(isDebug: true)
+        DIKt.setupDI(isDebug: true, platformConfig: { _ in })
         #else
-        DIKt.setupDI(isDebug: false)
+        DIKt.setupDI(isDebug: false, platformConfig: { _ in })
         #endif
     }
 

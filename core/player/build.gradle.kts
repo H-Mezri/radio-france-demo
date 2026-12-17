@@ -1,0 +1,20 @@
+plugins {
+    id("radiofrance.kmp.library")
+}
+
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            api(libs.kotlinx.coroutines.core)
+            implementation(libs.koin.core)
+        }
+        androidMain.dependencies {
+            implementation(libs.media3.exoplayer)
+            implementation(libs.koin.android)
+        }
+    }
+
+    listOf(iosArm64(), iosSimulatorArm64()).forEach { iosTarget ->
+        iosTarget.compilations.getByName("main").cinterops.create("kvo")
+    }
+}

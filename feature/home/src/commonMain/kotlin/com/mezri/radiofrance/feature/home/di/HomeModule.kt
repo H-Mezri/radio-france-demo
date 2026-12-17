@@ -5,7 +5,9 @@ import com.mezri.radiofrance.feature.home.data.StationsRemoteDataSource
 import com.mezri.radiofrance.feature.home.data.StationsRepositoryImpl
 import com.mezri.radiofrance.feature.home.domain.GetStationsUseCase
 import com.mezri.radiofrance.feature.home.domain.StationsRepository
+import com.mezri.radiofrance.feature.home.ui.HomeStateMapper
 import com.mezri.radiofrance.feature.home.ui.HomeViewModel
+import com.mezri.radiofrance.feature.home.ui.PlayableMediaMapper
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.viewModelOf
@@ -20,4 +22,6 @@ val homeModule: Module = module {
     factoryOf(::GetStationsUseCase)
 
     viewModelOf(::HomeViewModel)
+    factoryOf(::PlayableMediaMapper)
+    factoryOf(::HomeStateMapper)
 }
