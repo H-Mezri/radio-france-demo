@@ -19,6 +19,7 @@ kotlin {
             implementation(project(":feature:home"))
             implementation(project(":core:player"))
             implementation(project(":feature:player"))
+            implementation(project(":core:designsystem"))
             implementation(libs.navigation3.ui)
             implementation(libs.lifecycle.viewmodel.navigation3)
             implementation(libs.koin.compose.navigation3)

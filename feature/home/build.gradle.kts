@@ -9,6 +9,7 @@ kotlin {
             implementation(project(":core:domain"))
             implementation(project(":core:network"))
             implementation(project(":core:player"))
+            implementation(project(":core:designsystem"))
         }
     }
 }

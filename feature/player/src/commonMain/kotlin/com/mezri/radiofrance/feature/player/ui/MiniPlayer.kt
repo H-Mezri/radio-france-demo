@@ -3,10 +3,10 @@ package com.mezri.radiofrance.feature.player.ui
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -20,6 +20,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.mezri.radiofrance.core.designsystem.components.loader.RadioLoader
+import com.mezri.radiofrance.core.designsystem.theme.RFDimens
+import com.mezri.radiofrance.core.designsystem.theme.RFTheme
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -49,7 +52,7 @@ private fun MiniPlayer(
     if (state !is MiniPlayerState.Visible) return
 
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().height(RFDimens.MiniPlayerHeight),
         shape = RoundedCornerShape(16.dp),
         tonalElevation = 3.dp,
         shadowElevation = 8.dp,
@@ -70,7 +73,11 @@ private fun MiniPlayer(
             }
             when (state.status) {
                 MiniPlayerState.Status.Loading ->
-                    CircularProgressIndicator(modifier = Modifier.padding(12.dp).size(24.dp))
+                    RadioLoader(
+                        color = RFTheme.colors.textPrimary,
+                        modifier = Modifier.padding(12.dp).size(24.dp),
+                        strokeWidth = 3.dp
+                    )
 
                 MiniPlayerState.Status.Playing ->
                     IconButton(onClick = { onIntent(MiniPlayerIntent.TogglePlayPause) }) {
@@ -103,8 +110,10 @@ private fun MiniPlayer(
 @Preview
 @Composable
 private fun MiniPlayerPreview() {
-    MiniPlayer(
-        state = MiniPlayerState.Visible("France Inter", MiniPlayerState.Status.Playing),
-        onIntent = {},
-    )
+    RFTheme {
+        MiniPlayer(
+            state = MiniPlayerState.Visible("France Inter", MiniPlayerState.Status.Playing),
+            onIntent = {},
+        )
+    }
 }
