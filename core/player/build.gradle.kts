@@ -7,6 +7,7 @@ kotlin {
         commonMain.dependencies {
             api(libs.kotlinx.coroutines.core)
             implementation(libs.koin.core)
+            implementation(project(":core:domain"))
         }
         androidMain.dependencies {
             implementation(libs.media3.exoplayer)

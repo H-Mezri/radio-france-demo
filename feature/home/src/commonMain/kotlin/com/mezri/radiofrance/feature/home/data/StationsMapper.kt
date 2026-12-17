@@ -1,7 +1,7 @@
 package com.mezri.radiofrance.feature.home.data
 
 import com.mezri.radiofrance.feature.home.domain.Station
-import com.mezri.radiofrance.feature.home.domain.StationBrand
+import com.mezri.radiofrance.core.domain.StationBrand
 import com.mezri.radiofrance.feature.home.graphql.GetStationsQuery
 
 internal class StationsMapper {

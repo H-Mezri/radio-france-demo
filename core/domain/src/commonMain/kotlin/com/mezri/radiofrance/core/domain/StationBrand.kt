@@ -1,6 +1,6 @@
-package com.mezri.radiofrance.feature.home.domain
+package com.mezri.radiofrance.core.domain
 
-internal enum class StationBrand {
+enum class StationBrand {
     FranceInter,
     FranceInfo,
     FranceMusique,

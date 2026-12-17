@@ -7,6 +7,7 @@ kotlin {
         commonMain.dependencies {
             implementation(project(":core:player"))
             implementation(project(":core:designsystem"))
+            implementation(project(":core:domain"))
         }
     }
 }

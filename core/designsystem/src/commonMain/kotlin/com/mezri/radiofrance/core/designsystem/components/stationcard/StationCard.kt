@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.mezri.radiofrance.core.designsystem.components.actionbutton.ActionButton
@@ -54,9 +55,19 @@ private fun StationInfo(
         horizontalAlignment = Alignment.Start,
         verticalArrangement = Arrangement.Center
     ) {
-        Text(text = title, color = RFTheme.colors.textPrimary)
+        Text(
+            text = title,
+            color = RFTheme.colors.textPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
         if (isLive) {
-            Text(text = stringResource(Res.string.live), color = RFTheme.colors.textSecondary)
+            Text(
+                text = stringResource(Res.string.live),
+                color = RFTheme.colors.textSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }

@@ -8,7 +8,7 @@ import com.mezri.radiofrance.core.designsystem.components.stationlogo.StationLog
 import com.mezri.radiofrance.core.designsystem.theme.StationColors
 import com.mezri.radiofrance.core.player.PlayerState
 import com.mezri.radiofrance.feature.home.domain.Station
-import com.mezri.radiofrance.feature.home.domain.StationBrand
+import com.mezri.radiofrance.core.domain.StationBrand
 
 internal class HomeStationsMapper {
     fun map(stations: List<Station>, playerState: PlayerState): List<StationCardState> {
