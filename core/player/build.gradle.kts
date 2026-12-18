@@ -11,6 +11,7 @@ kotlin {
         }
         androidMain.dependencies {
             implementation(libs.media3.exoplayer)
+            implementation(libs.media3.session)
             implementation(libs.koin.android)
         }
     }

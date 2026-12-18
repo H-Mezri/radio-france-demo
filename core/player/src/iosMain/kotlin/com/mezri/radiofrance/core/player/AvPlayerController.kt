@@ -21,6 +21,12 @@ import platform.Foundation.NSKeyValueObservingOptionNew
 import platform.Foundation.NSURL
 import platform.Foundation.addObserver
 import platform.Foundation.removeObserver
+import platform.MediaPlayer.MPMediaItemPropertyTitle
+import platform.MediaPlayer.MPNowPlayingInfoCenter
+import platform.MediaPlayer.MPNowPlayingInfoPropertyIsLiveStream
+import platform.MediaPlayer.MPNowPlayingInfoPropertyPlaybackRate
+import platform.MediaPlayer.MPRemoteCommandCenter
+import platform.MediaPlayer.MPRemoteCommandHandlerStatusSuccess
 import platform.darwin.NSObject
 
 private val OBSERVED_KEY_PATHS = listOf("timeControlStatus", "currentItem.status")
@@ -34,6 +40,10 @@ internal class AvPlayerController : PlayerController {
     private var player: AVPlayer? = null
     private var currentMedia: PlayableMedia? = null
     private val observer = PlayerObserver(onChange = ::updateState)
+
+    init {
+        configureRemoteCommands()
+    }
 
     override fun play(media: PlayableMedia) {
         val url = NSURL.URLWithString(media.streamUrl) ?: run {
@@ -105,6 +115,50 @@ internal class AvPlayerController : PlayerController {
             )
 
             else -> PlayerState.Paused(media)
+        }
+        updateNowPlayingInfo(_state.value)
+    }
+
+    private fun configureRemoteCommands() {
+        val commandCenter = MPRemoteCommandCenter.sharedCommandCenter()
+        commandCenter.playCommand.addTargetWithHandler { _ ->
+            resume()
+            MPRemoteCommandHandlerStatusSuccess
+        }
+        commandCenter.pauseCommand.addTargetWithHandler { _ ->
+            pause()
+            MPRemoteCommandHandlerStatusSuccess
+        }
+        commandCenter.togglePlayPauseCommand.addTargetWithHandler { _ ->
+            if (player?.timeControlStatus == AVPlayerTimeControlStatusPlaying) pause() else resume()
+            MPRemoteCommandHandlerStatusSuccess
+        }
+        listOf(
+            commandCenter.nextTrackCommand,
+            commandCenter.previousTrackCommand,
+            commandCenter.skipForwardCommand,
+            commandCenter.skipBackwardCommand,
+            commandCenter.seekForwardCommand,
+            commandCenter.seekBackwardCommand,
+            commandCenter.changePlaybackPositionCommand,
+        ).forEach { command -> command.enabled = false }
+    }
+
+    private fun updateNowPlayingInfo(state: PlayerState) {
+        val infoCenter = MPNowPlayingInfoCenter.defaultCenter()
+        val media = when (state) {
+            PlayerState.Idle -> null
+            is PlayerState.Buffering -> state.media
+            is PlayerState.Playing -> state.media
+            is PlayerState.Paused -> state.media
+            is PlayerState.Error -> state.media
+        }
+        infoCenter.nowPlayingInfo = media?.let {
+            mapOf<Any?, Any?>(
+                MPMediaItemPropertyTitle to it.title,
+                MPNowPlayingInfoPropertyIsLiveStream to true,
+                MPNowPlayingInfoPropertyPlaybackRate to if (state is PlayerState.Playing) 1.0 else 0.0,
+            )
         }
     }
 }
