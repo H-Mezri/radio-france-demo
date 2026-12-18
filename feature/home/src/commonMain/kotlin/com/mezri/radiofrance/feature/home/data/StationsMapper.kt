@@ -6,15 +6,35 @@ import com.mezri.radiofrance.feature.home.graphql.GetStationsQuery
 
 internal class StationsMapper {
     fun mapStations(data: GetStationsQuery.Data): List<Station> {
-        return data.brands.orEmpty().mapNotNull { brand ->
-            if (brand?.liveStream.isNullOrBlank()) return@mapNotNull null
-            Station(
-                id = brand.id,
-                brand = mapBrand(brand.id),
-                name = brand.title,
-                streamUrl = brand.liveStream,
-                isLive = true
-            )
+        return data.brands.orEmpty().filterNotNull().flatMap { brand ->
+            val stationBrand = mapBrand(brand.id)
+            val station = brand.liveStream
+                ?.takeIf { it.isNotBlank() }
+                ?.let { stream ->
+                    Station(
+                        id = brand.id,
+                        brand = stationBrand,
+                        name = brand.title,
+                        streamUrl = stream,
+                        isLive = true,
+                        isWebRadio = false,
+                    )
+                }
+            val webRadios = brand.webRadios.orEmpty().filterNotNull().mapNotNull { webRadio ->
+                webRadio.liveStream
+                    ?.takeIf { it.isNotBlank() }
+                    ?.let { stream ->
+                        Station(
+                            id = webRadio.id,
+                            brand = stationBrand,
+                            name = webRadio.title,
+                            streamUrl = stream,
+                            isLive = true,
+                            isWebRadio = true,
+                        )
+                    }
+            }
+            listOfNotNull(station) + webRadios
         }
     }
 

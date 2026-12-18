@@ -10,6 +10,12 @@ internal class GetStationsUseCase(private val repository: StationsRepository) {
         }
     }
 
-    private fun sortStations(stations: List<Station>): List<Station> =
-        stations.sortedBy { it.name.lowercase() }
+    private fun sortStations(stations: List<Station>): List<Station> {
+        return stations.sortedWith(
+            compareBy(
+                { it.isWebRadio },
+                { it.name.lowercase() }
+            )
+        )
+    }
 }

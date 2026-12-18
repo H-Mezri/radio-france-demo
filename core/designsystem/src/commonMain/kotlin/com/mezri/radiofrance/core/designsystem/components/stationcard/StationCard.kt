@@ -21,6 +21,7 @@ import com.mezri.radiofrance.core.designsystem.components.stationlogo.StationLog
 import com.mezri.radiofrance.core.designsystem.components.stationlogo.StationLogoState
 import com.mezri.radiofrance.core.designsystem.theme.RFTheme
 import com.mezri.radiofrance.core.designsystem.theme.StationColors
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import radiofrancedemo.core.designsystem.generated.resources.Res
 import radiofrancedemo.core.designsystem.generated.resources.live
@@ -37,7 +38,7 @@ fun StationCard(
         verticalAlignment = Alignment.CenterVertically
     ) {
         StationLogo(stationCardState.logoState)
-        StationInfo(stationCardState.title, stationCardState.isLive, Modifier.weight(1f))
+        StationInfo(stationCardState.title, stationCardState.subtitle, Modifier.weight(1f))
         ActionButton(
             state = stationCardState.actionButtonState,
             onClick = onClick,
@@ -48,7 +49,9 @@ fun StationCard(
 
 @Composable
 private fun StationInfo(
-    title: String, isLive: Boolean, modifier: Modifier = Modifier
+    title: String,
+    subtitle: StringResource,
+    modifier: Modifier = Modifier
 ) {
     Column(
         modifier = modifier.fillMaxHeight(),
@@ -61,14 +64,12 @@ private fun StationInfo(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
-        if (isLive) {
-            Text(
-                text = stringResource(Res.string.live),
-                color = RFTheme.colors.textSecondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
+        Text(
+            text = stringResource(subtitle),
+            color = RFTheme.colors.textSecondary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 
@@ -81,7 +82,7 @@ private fun PreviewStationCard() {
                 id = "123",
                 logoState = StationLogoState("Mouv'", StationColors.Mouv),
                 title = "Mouv'",
-                isLive = true,
+                subtitle = Res.string.live,
                 actionButtonState = ActionButtonState(status = PlaybackStatus.Playing, stationColor = StationColors.Mouv)
             ),
             onClick = {}

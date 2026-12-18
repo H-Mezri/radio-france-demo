@@ -3,5 +3,10 @@ query GetStations {
     id
     title
     liveStream
+    webRadios {
+      id
+      title
+      liveStream
+    }
   }
 }

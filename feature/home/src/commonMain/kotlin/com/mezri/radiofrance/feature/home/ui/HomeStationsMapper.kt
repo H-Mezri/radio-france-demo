@@ -9,6 +9,9 @@ import com.mezri.radiofrance.core.designsystem.theme.StationColors
 import com.mezri.radiofrance.core.player.PlayerState
 import com.mezri.radiofrance.feature.home.domain.Station
 import com.mezri.radiofrance.core.domain.StationBrand
+import radiofrancedemo.feature.home.generated.resources.Res
+import radiofrancedemo.feature.home.generated.resources.home_station_radio
+import radiofrancedemo.feature.home.generated.resources.home_station_webradio
 
 internal class HomeStationsMapper {
     fun map(stations: List<Station>, playerState: PlayerState): List<StationCardState> {
@@ -18,7 +21,11 @@ internal class HomeStationsMapper {
                 id = station.id,
                 logoState = StationLogoState(getStationInitials(station.brand), stationColor),
                 title = station.name,
-                isLive = station.isLive,
+                subtitle = if (station.isWebRadio) {
+                    Res.string.home_station_webradio
+                } else {
+                    Res.string.home_station_radio
+                },
                 actionButtonState = ActionButtonState(
                     status = getPlaybackStatus(station.id, playerState),
                     stationColor = stationColor

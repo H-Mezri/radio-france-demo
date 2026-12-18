@@ -3,4 +3,6 @@
     <string name="home_retry">Réessayer</string>
     <string name="home_header_overline">Radio France</string>
     <string name="home_header_title">Stations</string>
+    <string name="home_station_radio">Radio</string>
+    <string name="home_station_webradio">Web radio</string>
 </resources>

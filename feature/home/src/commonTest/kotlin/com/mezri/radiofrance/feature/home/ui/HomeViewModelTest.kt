@@ -39,6 +39,8 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
+import radiofrancedemo.feature.home.generated.resources.Res
+import radiofrancedemo.feature.home.generated.resources.home_station_radio
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModelTest {
@@ -57,20 +59,22 @@ class HomeViewModelTest {
         brand = StationBrand.Mouv,
         name = "Mouv'",
         streamUrl = "www.mouv.com",
-        isLive = true
+        isLive = true,
+        isWebRadio = false,
     )
     private val station2 = Station(
         id = "124",
         brand = StationBrand.FranceInfo,
         name = "France info",
         streamUrl = "www.fi.com",
-        isLive = true
+        isLive = true,
+        isWebRadio = false,
     )
     private val mapperStation1 = StationCardState(
         id = "124",
         logoState = StationLogoState(title = "FI", color = StationColors.FranceInfo),
         title = "France info",
-        isLive = true,
+        subtitle = Res.string.home_station_radio,
         actionButtonState = ActionButtonState(
             status = PlaybackStatus.Idle,
             stationColor = StationColors.FranceInfo
@@ -80,7 +84,7 @@ class HomeViewModelTest {
         id = "123",
         logoState = StationLogoState(title = "M", color = StationColors.Mouv),
         title = "Mouv'",
-        isLive = true,
+        subtitle = Res.string.home_station_radio,
         actionButtonState = ActionButtonState(
             status = PlaybackStatus.Idle,
             stationColor = StationColors.Mouv

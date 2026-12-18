@@ -38,6 +38,8 @@ import radiofrancedemo.feature.home.generated.resources.home_error_message
 import radiofrancedemo.feature.home.generated.resources.home_header_overline
 import radiofrancedemo.feature.home.generated.resources.home_header_title
 import radiofrancedemo.feature.home.generated.resources.home_retry
+import radiofrancedemo.feature.home.generated.resources.home_station_radio
+import radiofrancedemo.feature.home.generated.resources.home_station_webradio
 
 @Composable
 fun HomeScreen(modifier: Modifier = Modifier) {
@@ -119,7 +121,7 @@ private fun HomeScreenPreview() {
                         id = "123",
                         logoState = StationLogoState("Mouv'", StationColors.Mouv),
                         title = "Mouv'",
-                        isLive = true,
+                        subtitle = Res.string.home_station_radio,
                         actionButtonState = ActionButtonState(
                             status = PlaybackStatus.Playing,
                             stationColor = StationColors.Mouv
@@ -129,7 +131,7 @@ private fun HomeScreenPreview() {
                         id = "124",
                         logoState = StationLogoState("FIP", StationColors.Fip),
                         title = "FIP",
-                        isLive = false,
+                        subtitle = Res.string.home_station_webradio,
                         actionButtonState = ActionButtonState(
                             status = PlaybackStatus.Idle,
                             stationColor = StationColors.Fip

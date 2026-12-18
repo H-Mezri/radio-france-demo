@@ -7,5 +7,6 @@ internal data class Station(
     val brand: StationBrand,
     val name: String,
     val streamUrl: String,
-    val isLive: Boolean
+    val isLive: Boolean,
+    val isWebRadio: Boolean,
 )

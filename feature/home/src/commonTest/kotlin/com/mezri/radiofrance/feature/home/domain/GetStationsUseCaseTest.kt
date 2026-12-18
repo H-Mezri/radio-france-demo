@@ -23,14 +23,16 @@ class GetStationsUseCaseTest {
         brand = StationBrand.Mouv,
         name = "Mouv'",
         streamUrl = "www.mouv.com",
-        isLive = true
+        isLive = true,
+        isWebRadio = false,
     )
     private val station2 = Station(
         id = "124",
         brand = StationBrand.FranceInfo,
         name = "France info",
         streamUrl = "www.fi.com",
-        isLive = true
+        isLive = true,
+        isWebRadio = false,
     )
 
     @BeforeTest
