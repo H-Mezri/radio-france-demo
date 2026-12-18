@@ -36,6 +36,8 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
                     compilerOptions {
                         jvmTarget.set(JvmTarget.JVM_11)
                     }
+                    // Exécute commonTest aussi sur la JVM (tests Android en local)
+                    withHostTest { }
                 }
             }
         }
