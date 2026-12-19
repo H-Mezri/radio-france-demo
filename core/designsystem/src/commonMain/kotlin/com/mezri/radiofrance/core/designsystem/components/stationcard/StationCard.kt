@@ -37,7 +37,7 @@ fun StationCard(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        StationLogo(stationCardState.logoState)
+        StationLogo(stationCardState.logoState, Modifier.size(48.dp))
         StationInfo(stationCardState.title, stationCardState.subtitle, Modifier.weight(1f))
         ActionButton(
             state = stationCardState.actionButtonState,

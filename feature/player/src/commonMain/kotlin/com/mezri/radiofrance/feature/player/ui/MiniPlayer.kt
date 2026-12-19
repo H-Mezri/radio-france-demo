@@ -1,5 +1,9 @@
 package com.mezri.radiofrance.feature.player.ui
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -7,11 +11,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -31,6 +37,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import com.mezri.radiofrance.core.designsystem.components.loader.RadioLoader
 import com.mezri.radiofrance.core.designsystem.components.stationlogo.StationLogo
 import com.mezri.radiofrance.core.designsystem.components.stationlogo.StationLogoState
@@ -41,13 +50,17 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import radiofrancedemo.core.designsystem.generated.resources.ic_chevron_down
+import radiofrancedemo.core.designsystem.generated.resources.ic_chevron_up
 import radiofrancedemo.core.designsystem.generated.resources.ic_close
 import radiofrancedemo.core.designsystem.generated.resources.ic_pause
 import radiofrancedemo.core.designsystem.generated.resources.ic_play
 import radiofrancedemo.core.designsystem.generated.resources.live
 import radiofrancedemo.feature.player.generated.resources.Res
 import radiofrancedemo.feature.player.generated.resources.player_close
+import radiofrancedemo.feature.player.generated.resources.player_collapse
 import radiofrancedemo.feature.player.generated.resources.player_error
+import radiofrancedemo.feature.player.generated.resources.player_expand
 import radiofrancedemo.feature.player.generated.resources.player_loading
 import radiofrancedemo.feature.player.generated.resources.player_pause
 import radiofrancedemo.feature.player.generated.resources.player_paused
@@ -70,13 +83,49 @@ private fun MiniPlayer(
 ) {
     if (state !is MiniPlayerState.Visible) return
 
+    SharedTransitionLayout(modifier = modifier) {
+        AnimatedContent(targetState = state.isExpanded, label = "playerExpansion") { isExpanded ->
+            if (isExpanded) {
+                ExpandedPlayer(
+                    state = state,
+                    onIntent = onIntent,
+                    sharedTransitionScope = this@SharedTransitionLayout,
+                    animatedVisibilityScope = this@AnimatedContent,
+                )
+            } else {
+                CollapsedPlayer(
+                    state = state,
+                    onIntent = onIntent,
+                    sharedTransitionScope = this@SharedTransitionLayout,
+                    animatedVisibilityScope = this@AnimatedContent,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CollapsedPlayer(
+    modifier: Modifier = Modifier,
+    state: MiniPlayerState.Visible,
+    onIntent: (MiniPlayerIntent) -> Unit,
+    sharedTransitionScope: SharedTransitionScope,
+    animatedVisibilityScope: AnimatedVisibilityScope,
+) = with(sharedTransitionScope) {
     Surface(
-        modifier = modifier.fillMaxWidth().height(RFDimens.MiniPlayerHeight),
+        modifier = modifier
+            .fillMaxWidth()
+            .height(RFDimens.MiniPlayerHeight)
+            .sharedBounds(
+                sharedContentState = rememberSharedContentState(key = SharedKeys.CONTAINER),
+                animatedVisibilityScope = animatedVisibilityScope,
+            ),
         color = RFTheme.colors.playerBackground,
         border = BorderStroke(1.dp, RFTheme.colors.border),
         shape = RoundedCornerShape(16.dp),
         tonalElevation = 3.dp,
         shadowElevation = 8.dp,
+        onClick = { onIntent(MiniPlayerIntent.Expand) }
     ) {
         Column(
             modifier = Modifier.fillMaxSize()
@@ -89,8 +138,24 @@ private fun MiniPlayer(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                StationLogo(state.stationLogoState)
+                StationLogo(
+                    state = state.stationLogoState,
+                    modifier = Modifier.size(48.dp).sharedElement(
+                        sharedContentState = rememberSharedContentState(key = SharedKeys.LOGO),
+                        animatedVisibilityScope = animatedVisibilityScope,
+                    )
+                )
                 Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = state.title,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.sharedBounds(
+                            sharedContentState = rememberSharedContentState(key = SharedKeys.TITLE),
+                            animatedVisibilityScope = animatedVisibilityScope,
+                        ),
+                    )
                     Text(
                         text = stringResource(statusLabel(state.status)),
                         style = MaterialTheme.typography.titleSmall,
@@ -101,12 +166,23 @@ private fun MiniPlayer(
                         },
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.sharedBounds(
+                            sharedContentState = rememberSharedContentState(key = SharedKeys.STATUS),
+                            animatedVisibilityScope = animatedVisibilityScope,
+                        ),
                     )
-                    Text(
-                        text = state.title,
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                }
+                IconButton(
+                    onClick = { onIntent(MiniPlayerIntent.Expand) },
+                    modifier = Modifier.sharedBounds(
+                        sharedContentState = rememberSharedContentState(key = SharedKeys.CHEVRON),
+                        animatedVisibilityScope = animatedVisibilityScope,
+                    ),
+                ) {
+                    Icon(
+                        painter = painterResource(resource = DesignRes.drawable.ic_chevron_up),
+                        contentDescription = stringResource(Res.string.player_expand),
+                        modifier = Modifier.size(32.dp),
                     )
                 }
                 if (state.status != MiniPlayerState.Status.Error) {
@@ -114,9 +190,19 @@ private fun MiniPlayer(
                         status = state.status,
                         color = state.stationLogoState.color,
                         onClick = { onIntent(MiniPlayerIntent.TogglePlayPause) },
+                        modifier = Modifier.sharedElement(
+                            sharedContentState = rememberSharedContentState(key = SharedKeys.PLAY_PAUSE),
+                            animatedVisibilityScope = animatedVisibilityScope,
+                        ),
                     )
                 }
-                IconButton(onClick = { onIntent(MiniPlayerIntent.Close) }) {
+                IconButton(
+                    onClick = { onIntent(MiniPlayerIntent.Close) },
+                    modifier = Modifier.sharedElement(
+                        sharedContentState = rememberSharedContentState(key = SharedKeys.CLOSE),
+                        animatedVisibilityScope = animatedVisibilityScope,
+                    ),
+                ) {
                     Icon(
                         painter = painterResource(resource = DesignRes.drawable.ic_close),
                         contentDescription = stringResource(Res.string.player_close),
@@ -125,7 +211,12 @@ private fun MiniPlayer(
                 }
             }
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .sharedElement(
+                        sharedContentState = rememberSharedContentState(key = SharedKeys.LIVE),
+                        animatedVisibilityScope = animatedVisibilityScope,
+                    ),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
@@ -144,13 +235,149 @@ private fun MiniPlayer(
 }
 
 @Composable
+private fun ExpandedPlayer(
+    modifier: Modifier = Modifier,
+    state: MiniPlayerState.Visible,
+    onIntent: (MiniPlayerIntent) -> Unit,
+    sharedTransitionScope: SharedTransitionScope,
+    animatedVisibilityScope: AnimatedVisibilityScope,
+) = with(sharedTransitionScope) {
+    Surface(
+        modifier = modifier
+            .wrapContentHeight()
+            .sharedBounds(
+                sharedContentState = rememberSharedContentState(key = SharedKeys.CONTAINER),
+                animatedVisibilityScope = animatedVisibilityScope,
+            ),
+        color = RFTheme.colors.playerBackground,
+        border = BorderStroke(1.dp, RFTheme.colors.border),
+        shape = RoundedCornerShape(16.dp),
+        tonalElevation = 3.dp,
+        shadowElevation = 8.dp,
+    ) {
+        Column(
+            modifier = Modifier.wrapContentHeight().fillMaxWidth()
+                .padding(horizontal = 24.dp, vertical = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            StationLogo(
+                state.stationLogoState, Modifier.fillMaxWidth().aspectRatio(1f).sharedElement(
+                    sharedContentState = rememberSharedContentState(key = SharedKeys.LOGO),
+                    animatedVisibilityScope = animatedVisibilityScope,
+                )
+            )
+            Column(
+                modifier = Modifier.fillMaxWidth().wrapContentHeight(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = state.title,
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.sharedBounds(
+                        sharedContentState = rememberSharedContentState(key = SharedKeys.TITLE),
+                        animatedVisibilityScope = animatedVisibilityScope,
+                    ),
+                )
+                Text(
+                    text = stringResource(statusLabel(state.status)),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = if (state.status == MiniPlayerState.Status.Error) {
+                        RFTheme.colors.live
+                    } else {
+                        RFTheme.colors.textSecondary
+                    },
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.sharedBounds(
+                        sharedContentState = rememberSharedContentState(key = SharedKeys.STATUS),
+                        animatedVisibilityScope = animatedVisibilityScope,
+                    ),
+                )
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .sharedElement(
+                        sharedContentState = rememberSharedContentState(key = SharedKeys.LIVE),
+                        animatedVisibilityScope = animatedVisibilityScope,
+                    ),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = stringResource(DesignRes.string.live),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = RFTheme.colors.live,
+                )
+                Box(
+                    modifier = Modifier.height(3.dp).weight(1f)
+                        .background(state.stationLogoState.color)
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterHorizontally)
+            ) {
+                IconButton(
+                    onClick = { onIntent(MiniPlayerIntent.Collapse) },
+                    modifier = Modifier.sharedBounds(
+                        sharedContentState = rememberSharedContentState(key = SharedKeys.CHEVRON),
+                        animatedVisibilityScope = animatedVisibilityScope,
+                    ),
+                ) {
+                    Icon(
+                        painter = painterResource(resource = DesignRes.drawable.ic_chevron_down),
+                        contentDescription = stringResource(Res.string.player_collapse),
+                        modifier = Modifier.size(32.dp),
+                    )
+                }
+                if (state.status != MiniPlayerState.Status.Error) {
+                    PlayPauseButton(
+                        status = state.status,
+                        color = state.stationLogoState.color,
+                        onClick = { onIntent(MiniPlayerIntent.TogglePlayPause) },
+                        modifier = Modifier.sharedElement(
+                            sharedContentState = rememberSharedContentState(key = SharedKeys.PLAY_PAUSE),
+                            animatedVisibilityScope = animatedVisibilityScope,
+                        ),
+                    )
+                }
+                IconButton(
+                    onClick = { onIntent(MiniPlayerIntent.Close) },
+                    modifier = Modifier.sharedElement(
+                        sharedContentState = rememberSharedContentState(key = SharedKeys.CLOSE),
+                        animatedVisibilityScope = animatedVisibilityScope,
+                    ),
+                ) {
+                    Icon(
+                        painter = painterResource(resource = DesignRes.drawable.ic_close),
+                        contentDescription = stringResource(Res.string.player_close),
+                        modifier = Modifier.size(28.dp),
+                    )
+                }
+            }
+        }
+    }
+
+    val navigationState = rememberNavigationEventState(currentInfo = NavigationEventInfo.None)
+    NavigationBackHandler(
+        state = navigationState,
+        onBackCompleted = { onIntent(MiniPlayerIntent.Collapse) }
+    )
+}
+
+@Composable
 private fun PlayPauseButton(
     status: MiniPlayerState.Status,
     color: Color,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Box(
-        modifier = Modifier
+        modifier = modifier
             .size(48.dp)
             .clip(CircleShape)
             .background(color)
@@ -195,15 +422,43 @@ private fun statusLabel(status: MiniPlayerState.Status): StringResource = when (
     MiniPlayerState.Status.Error -> Res.string.player_error
 }
 
+private object SharedKeys {
+    const val CONTAINER = "player_container"
+    const val LOGO = "player_logo"
+    const val TITLE = "player_title"
+    const val STATUS = "player_status"
+    const val LIVE = "player_live"
+    const val PLAY_PAUSE = "player_play_pause"
+    const val CHEVRON = "player_chevron"
+    const val CLOSE = "player_close"
+}
+
 @Preview
 @Composable
-private fun MiniPlayerPreview() {
+private fun MiniCollapsedPlayerPreview() {
     RFTheme {
         MiniPlayer(
             state = MiniPlayerState.Visible(
                 stationLogoState = StationLogoState("M", StationColors.Mouv),
                 title = "Mouv'",
-                status = MiniPlayerState.Status.Playing
+                status = MiniPlayerState.Status.Playing,
+                isExpanded = false,
+            ),
+            onIntent = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun MiniExpandedPlayerPreview() {
+    RFTheme {
+        MiniPlayer(
+            state = MiniPlayerState.Visible(
+                stationLogoState = StationLogoState("M", StationColors.Mouv),
+                title = "Mouv'",
+                status = MiniPlayerState.Status.Playing,
+                isExpanded = true,
             ),
             onIntent = {},
         )

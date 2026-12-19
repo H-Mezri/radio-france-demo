@@ -16,6 +16,7 @@ class KmpFeatureConventionPlugin : Plugin<Project> {
                 add("commonMainImplementation", libs.findLibrary("koin-compose-viewmodel").get())
                 add("commonMainImplementation", libs.findLibrary("androidx-lifecycle-viewmodelCompose").get())
                 add("commonMainImplementation", libs.findLibrary("androidx-lifecycle-runtimeCompose").get())
+                add("commonMainImplementation", libs.findLibrary("navigationevent-compose").get())
             }
         }
     }

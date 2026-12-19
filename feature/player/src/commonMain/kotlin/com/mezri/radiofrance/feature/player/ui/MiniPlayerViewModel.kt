@@ -17,9 +17,16 @@ internal class MiniPlayerViewModel(
     private val _state = MutableStateFlow<MiniPlayerState>(MiniPlayerState.Hidden)
     val state: StateFlow<MiniPlayerState> = _state.asStateFlow()
 
+    private var isExpanded = false
+
     init {
         viewModelScope.launch {
-            playerController.state.collect { playerState -> _state.value = miniPlayerStateMapper.map(playerState) }
+            playerController.state.collect { playerState ->
+                if (playerState is PlayerState.Idle || playerState is PlayerState.Buffering) {
+                    isExpanded = false
+                }
+                updateState(playerState = playerState)
+            }
         }
     }
 
@@ -32,6 +39,20 @@ internal class MiniPlayerViewModel(
             }
 
             MiniPlayerIntent.Close -> playerController.stop()
+
+            MiniPlayerIntent.Collapse -> {
+                isExpanded = false
+                updateState(playerState = playerController.state.value)
+            }
+
+            MiniPlayerIntent.Expand -> {
+                isExpanded = true
+                updateState(playerState = playerController.state.value)
+            }
         }
+    }
+
+    private fun updateState(playerState: PlayerState = playerController.state.value) {
+        _state.value = miniPlayerStateMapper.map(playerState, isExpanded)
     }
 }

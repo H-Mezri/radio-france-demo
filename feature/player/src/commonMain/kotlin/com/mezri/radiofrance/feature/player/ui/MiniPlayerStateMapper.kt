@@ -8,24 +8,44 @@ import com.mezri.radiofrance.core.player.PlayableMedia
 import com.mezri.radiofrance.core.player.PlayerState
 
 internal class MiniPlayerStateMapper {
-    fun map(playerState: PlayerState): MiniPlayerState {
+    fun map(playerState: PlayerState, isExpanded: Boolean): MiniPlayerState {
         return when (playerState) {
             PlayerState.Idle -> MiniPlayerState.Hidden
-            is PlayerState.Buffering -> mapVisible(playerState.media, MiniPlayerState.Status.Loading)
-            is PlayerState.Playing -> mapVisible(playerState.media, MiniPlayerState.Status.Playing)
-            is PlayerState.Paused -> mapVisible(playerState.media, MiniPlayerState.Status.Paused)
-            is PlayerState.Error -> mapVisible(playerState.media, MiniPlayerState.Status.Error)
+            is PlayerState.Buffering -> mapVisible(
+                playerState.media,
+                MiniPlayerState.Status.Loading,
+                isExpanded
+            )
+
+            is PlayerState.Playing -> mapVisible(
+                playerState.media,
+                MiniPlayerState.Status.Playing,
+                isExpanded
+            )
+
+            is PlayerState.Paused -> mapVisible(
+                playerState.media,
+                MiniPlayerState.Status.Paused,
+                isExpanded
+            )
+
+            is PlayerState.Error -> mapVisible(
+                playerState.media,
+                MiniPlayerState.Status.Error,
+                isExpanded
+            )
         }
     }
 
-    private fun mapVisible(media: PlayableMedia, status: MiniPlayerState.Status): MiniPlayerState.Visible {
+    private fun mapVisible(media: PlayableMedia, status: MiniPlayerState.Status, isExpanded: Boolean): MiniPlayerState.Visible {
         return MiniPlayerState.Visible(
             stationLogoState = StationLogoState(
                 getStationInitials(media.brand),
                 getStationColor(media.brand)
             ),
             title = media.title,
-            status = status
+            status = status,
+            isExpanded = isExpanded,
         )
     }
 

@@ -7,7 +7,8 @@ internal sealed interface MiniPlayerState {
     data class Visible(
         val stationLogoState: StationLogoState,
         val title: String,
-        val status: Status
+        val status: Status,
+        val isExpanded: Boolean,
     ) : MiniPlayerState
 
     enum class Status { Loading, Playing, Paused, Error }
