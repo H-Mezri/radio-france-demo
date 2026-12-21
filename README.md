@@ -2,6 +2,10 @@
 App KMP (Android + iOS): Elle affiche la liste des stations (radios et web radios)  
 récupérée sur l'API GraphQL Radio France. La lecture se fait en direct et en arrière-plan  
 
+## Demo
+
+https://github.com/user-attachments/assets/d6d16aac-f532-4401-8cb0-562057230e84
+
 ## Clé d'API  
 La clé n'est pas versionnée. Ajoutez-la dans `local.properties`, à la racine :  
 ```
