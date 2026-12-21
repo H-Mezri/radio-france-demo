@@ -12,6 +12,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -30,7 +31,8 @@ fun StationLogo(state: StationLogoState, modifier: Modifier = Modifier) {
             text = state.title,
             modifier = Modifier
                 .fillMaxSize(0.7f)
-                .wrapContentHeight(Alignment.CenterVertically),
+                .wrapContentHeight(Alignment.CenterVertically)
+                .clearAndSetSemantics {},
             style = MaterialTheme.typography.titleMedium.copy(
                 fontWeight = FontWeight.Black,
                 color = RFTheme.colors.textPrimary,

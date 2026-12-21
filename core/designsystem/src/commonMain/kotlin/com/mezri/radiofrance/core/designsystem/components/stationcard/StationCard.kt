@@ -11,6 +11,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -25,6 +32,9 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import radiofrancedemo.core.designsystem.generated.resources.Res
 import radiofrancedemo.core.designsystem.generated.resources.live
+import radiofrancedemo.core.designsystem.generated.resources.station_card_loading
+import radiofrancedemo.core.designsystem.generated.resources.station_card_play
+import radiofrancedemo.core.designsystem.generated.resources.station_card_playing
 
 @Composable
 fun StationCard(
@@ -32,8 +42,28 @@ fun StationCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    // Accessibilité
+    val status = stationCardState.actionButtonState.status
+    val playLabel = stringResource(Res.string.station_card_play)
+    val stateLabel = when (status) {
+        PlaybackStatus.Playing -> stringResource(Res.string.station_card_playing)
+        PlaybackStatus.Loading -> stringResource(Res.string.station_card_loading)
+        PlaybackStatus.Idle -> null
+    }
+
     Row(
-        modifier = modifier.fillMaxWidth().height(72.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .height(72.dp)
+            .semantics(mergeDescendants = true) {
+                role = Role.Button
+                stateLabel?.let { stateDescription = it }
+                if (status == PlaybackStatus.Idle) {
+                    onClick(label = playLabel, action = { onClick(); true })
+                } else {
+                    disabled()
+                }
+            },
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -42,7 +72,7 @@ fun StationCard(
         ActionButton(
             state = stationCardState.actionButtonState,
             onClick = onClick,
-            modifier = Modifier.size(48.dp)
+            modifier = Modifier.size(48.dp).clearAndSetSemantics {}
         )
     }
 }

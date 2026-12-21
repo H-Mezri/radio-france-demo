@@ -22,7 +22,7 @@ internal class MiniPlayerViewModel(
     init {
         viewModelScope.launch {
             playerController.state.collect { playerState ->
-                if (playerState is PlayerState.Idle || playerState is PlayerState.Buffering) {
+                if (playerState is PlayerState.Idle) {
                     isExpanded = false
                 }
                 updateState(playerState = playerState)
