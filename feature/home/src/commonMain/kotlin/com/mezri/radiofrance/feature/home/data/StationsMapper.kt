@@ -16,7 +16,6 @@ internal class StationsMapper {
                         brand = stationBrand,
                         name = brand.title,
                         streamUrl = stream,
-                        isLive = true,
                         isWebRadio = false,
                     )
                 }
@@ -29,7 +28,6 @@ internal class StationsMapper {
                             brand = stationBrand,
                             name = webRadio.title,
                             streamUrl = stream,
-                            isLive = true,
                             isWebRadio = true,
                         )
                     }

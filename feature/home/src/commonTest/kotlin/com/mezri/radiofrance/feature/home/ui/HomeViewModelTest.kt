@@ -59,7 +59,6 @@ class HomeViewModelTest {
         brand = StationBrand.Mouv,
         name = "Mouv'",
         streamUrl = "www.mouv.com",
-        isLive = true,
         isWebRadio = false,
     )
     private val station2 = Station(
@@ -67,7 +66,6 @@ class HomeViewModelTest {
         brand = StationBrand.FranceInfo,
         name = "France info",
         streamUrl = "www.fi.com",
-        isLive = true,
         isWebRadio = false,
     )
     private val mapperStation1 = StationCardState(

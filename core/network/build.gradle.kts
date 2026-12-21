@@ -27,5 +27,6 @@ apollo {
             schemaFile.set(file("src/commonMain/graphql/schema.graphqls"))
             headers.put("X-Token", apiConfig.apiKey)
         }
+        isADependencyOf(project(":feature:home"))
     }
 }

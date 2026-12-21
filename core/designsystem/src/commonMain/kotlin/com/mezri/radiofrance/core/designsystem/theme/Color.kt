@@ -21,7 +21,7 @@ internal val DarkRFColors = RFColors(
     surface = Color(0xFF1C1D24),
     border = Color(0x33FFFFFF),
     accent = Color(0xFFE2477A),
-    live = Color(0xFFE5202E),
+    live = Color(0xFFFF4D57),
     textPrimary = Color(0xFFFFFFFF),
     textSecondary = Color(0xFF9A9AA5),
 )
